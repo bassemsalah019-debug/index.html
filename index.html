@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CV & Image Processing Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #e8eaf2;
+    --muted: #7a7f96;
+    --accent: #5cead4;
+    --accent-dim: rgba(92,234,212,0.12);
+    --accent-dim2: rgba(92,234,212,0.06);
+    --correct: #4ade80;
+    --correct-bg: rgba(74,222,128,0.1);
+    --wrong: #f87171;
+    --wrong-bg: rgba(248,113,113,0.1);
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 4px 10px;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .q-cat {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim2);
+    border: 1px solid rgba(92,234,212,0.2);
+    border-radius: 4px;
+    padding: 3px 9px;
+    letter-spacing: 0.06em;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .opt:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .opt:disabled { cursor: default; }
+
+  .opt-letter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.correct .opt-letter { color: var(--correct); }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.wrong .opt-letter { color: var(--wrong); }
+
+  .opt.reveal {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.reveal .opt-letter { color: var(--correct); }
+
+  .feedback {
+    background: var(--surface2);
+    border-left: 3px solid var(--border-strong);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { border-left-color: var(--correct); }
+  .feedback.bad { border-left-color: var(--wrong); }
+  .feedback strong { color: var(--text); }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .score-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .score-tag span { color: var(--accent); font-weight: 700; }
+
+  .btn-next {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    padding: 9px 20px;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-next:hover { opacity: 0.85; }
+
+  /* Result screen */
+  .result { text-align: center; padding: 0.5rem 0; }
+
+  .result-score {
+    font-family: var(--mono);
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .result-total {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .result-grade {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 2rem;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .cat-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .cat-cell-name {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+
+  .cat-cell-score {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .btn-restart {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(92,234,212,0.3);
+    border-radius: 6px;
+    padding: 10px 24px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: opacity 0.15s;
+  }
+
+  .btn-restart:hover { opacity: 0.8; }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.25rem; }
+    .result-score { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">MTC · AI Tools & Emerging Technologies</div>
+    <h1>CV & Image Processing<br>Quiz</h1>
+    <p>Lectures 2 &amp; 3 — 30 Questions</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="pbar"></div></div>
+    <div class="progress-label" id="plabel">0 / 30</div>
+  </div>
+
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+const Qs = [
+  { cat:"Convolution", q:"What is convolution in image processing?", opts:["Sliding a kernel over an image, multiplying and summing at each position","Dividing the image into equal grid cells","Applying a histogram to the image","Removing pixels from image borders"], ans:0, exp:"Convolution = sliding a kernel over an image, multiplying and summing at each position to produce output features." },
+  { cat:"Convolution", q:"What does a convolution kernel (filter) do to an image?", opts:["Extracts features or modifies the image (blurring, sharpening, edge detection)","Stores pixel coordinates only","Converts image from RGB to grayscale automatically","Increases image resolution"], ans:0, exp:"A filter/kernel is applied to extract features or modify the image through operations like blurring, sharpening, or edge detection." },
+  { cat:"Convolution", q:"Which of the following is NOT a common term for a convolution filter?", opts:["Kernel","Mask","Template","Gradient magnitude"], ans:3, exp:"Kernel, mask, template, and window are all terms for a filter. Gradient magnitude is the output of applying a gradient filter, not the filter itself." },
+  { cat:"Convolution", q:"In modern multimodal AI (e.g., ChatGPT), what happens when you upload an image?", opts:["The model sees pixels exactly as a human does","Convolution kernels extract edges, textures, and patterns first","The image is deleted after processing","Only the image filename is analyzed"], ans:1, exp:"Multimodal models first apply convolution kernels to extract edges, textures, and patterns, converting pixels into numerical features." },
+  { cat:"Convolution", q:"What does a feature vector represent in image processing?", opts:["The physical size of the image file","A vector of numbers used to represent an object, region, or image","The kernel values of a Gaussian filter","The number of pixels in each color channel"], ans:1, exp:"A feature vector is a numerical representation (vector of numbers) that encodes meaningful information about an object, region, or image." },
+  { cat:"Enhancement", q:"Which two main domains are used for image enhancement?", opts:["Spatial domain and frequency domain","Time domain and amplitude domain","Color domain and texture domain","Binary domain and grayscale domain"], ans:0, exp:"Image enhancement operates in the spatial domain (direct pixel manipulation) or the frequency domain (modifying the Fourier transform)." },
+  { cat:"Enhancement", q:"What does spatial domain processing directly manipulate?", opts:["The Fourier transform of an image","Pixel values in the image plane","The frequency components of noise","Histogram bin counts"], ans:1, exp:"Spatial domain processing = direct manipulation of pixels on the image plane, applying transformations based on pixel values and neighbors." },
+  { cat:"Enhancement", q:"Spatial filtering falls under which type of spatial domain processing?", opts:["Intensity transformation","Frequency transformation","Histogram equalization","Fourier analysis"], ans:0, exp:"Spatial processing divides into (1) Intensity Transformation and (2) Spatial Filtering (smoothing, sharpening)." },
+  { cat:"Noise", q:"How is image noise mathematically modeled?", opts:["g(x,y) = f(x,y) × η(x,y)","g(x,y) = f(x,y) + η(x,y)","g(x,y) = f(x,y) − η(x,y)","g(x,y) = η(x,y) / f(x,y)"], ans:1, exp:"A noisy image g(x,y) = f(x,y) + η(x,y), where f(x,y) is the true image and η(x,y) is the noise function added to it." },
+  { cat:"Noise", q:"Which type of noise appears as random bright and dark pixels scattered across the image?", opts:["Gaussian noise","Speckle noise","Salt-and-pepper noise","Quantization noise"], ans:2, exp:"Salt-and-pepper (impulse) noise is visually distinctive: very bright (salt) or very dark (pepper) random pixel values." },
+  { cat:"Noise", q:"Speckle noise is classified as which type?", opts:["Additive — added to each pixel","Multiplicative — multiplied by pixel value","Subtractive — subtracted from pixels","Uniform — constant across all pixels"], ans:1, exp:"Speckle noise is multiplicative: it is multiplied by the pixel value rather than added, making it harder to remove." },
+  { cat:"Smoothing", q:"In a Gaussian filter, how are pixel weights distributed?", opts:["All pixels have equal weight","Pixels farther from center have more weight","Pixels closer to center have more weight","Weights are assigned randomly"], ans:2, exp:"In a Gaussian filter, pixels closer to the center have more weight and pixels farther away have less — this creates a weighted average." },
+  { cat:"Smoothing", q:"What is a key disadvantage of the box (average) filter?", opts:["It is too computationally expensive","It blurs edges just as much as flat areas","It only works on grayscale images","It removes all color information"], ans:1, exp:"The box filter's main con: it blurs edges just as much as flat regions, unlike more sophisticated edge-preserving filters." },
+  { cat:"Smoothing", q:"What happens to image detail as the smoothing mask size increases?", opts:["More fine detail is preserved","The image becomes sharper","The image becomes more blurred with fewer sharp details","Noise is amplified"], ans:2, exp:"Larger mask sizes = more smoothing/blurring. Fine details disappear; only gross features remain." },
+  { cat:"Smoothing", q:"Why can heavy smoothing be problematic for image segmentation?", opts:["It adds salt-and-pepper noise","Fine details disappear, making thresholding less accurate","It converts grayscale to binary incorrectly","It changes the color depth of the image"], ans:1, exp:"Smoothing removes fine details. For thresholding/segmentation, fine features matter — losing them can produce incorrect results." },
+  { cat:"Padding", q:"What does zero-padding add around an image border?", opts:["The mirror reflection of edge pixels","Copies of the nearest edge pixels","Zeros (black pixels) around the image border","Random pixel values"], ans:2, exp:"Zero padding adds zeros (0 values) around the image border, which can cause dark artifacts near the output edges." },
+  { cat:"Padding", q:"What does replica-padding do?", opts:["Adds zeros around the border","Mirrors pixels around the border","Extends edge pixels outward (copies border pixels)","Crops the image to avoid border issues"], ans:2, exp:"Replica padding extends (copies) the edge pixels outward, reducing dark border artifacts compared to zero padding." },
+  { cat:"Padding", q:"Why is padding needed in spatial filtering?", opts:["To increase the image resolution","To maintain output image size and handle border pixels","To speed up convolution","To convert images from color to grayscale"], ans:1, exp:"Without padding, applying a filter reduces image size and cannot compute output for border pixels. Padding solves both problems." },
+  { cat:"Median Filter", q:"What does median filtering assign to the center pixel?", opts:["The maximum gray level in the mask","The minimum gray level in the mask","The average of all gray levels in the mask","The middle (median) value of all gray levels in the mask"], ans:3, exp:"Median filtering replaces the center pixel with the median (middle ranked value) of all pixel values within the mask." },
+  { cat:"Median Filter", q:"Why is the median filter particularly effective against salt-and-pepper noise?", opts:["It amplifies high-frequency components","Extreme outlier values are ignored since the median is robust to outliers","It applies the Fourier transform to remove impulse noise","It averages all pixel values including extremes"], ans:1, exp:"Salt-and-pepper creates extreme pixel values. The median is robust to outliers — extremes are ranked to the ends and ignored." },
+  { cat:"Edge Detection", q:"What is an image gradient?", opts:["The average pixel intensity of the image","A directional change in pixel intensity — the derivative of neighboring pixel values","The color histogram of the image","The Fourier transform magnitude"], ans:1, exp:"An image gradient is a directional change in intensity. It is computed as the derivative of neighboring pixel values." },
+  { cat:"Edge Detection", q:"What does sharpening do compared to blurring?", opts:["It reduces edge content","It increases edge content, making edges more prominent","It removes all high-frequency components","It applies a low-pass filter"], ans:1, exp:"Sharpening is the opposite of blurring: blurring reduces edge content, while sharpening increases it." },
+  { cat:"Edge Detection", q:"The Laplacian operator computes which order derivative of an image?", opts:["First order (gradient)","Second order derivative","Third order derivative","Zero order (no derivative)"], ans:1, exp:"The Laplacian computes the second derivative of the image, making it sensitive to edges in all directions simultaneously." },
+  { cat:"Edge Detection", q:"What is a key advantage of the Laplacian over the Sobel operator?", opts:["It is faster to compute","It detects edges in all directions at once (unlike Sobel which needs X and Y separately)","It is less sensitive to noise","It only works on diagonal edges"], ans:1, exp:"The Laplacian detects edges in all directions simultaneously. Sobel requires separate Gx and Gy passes." },
+  { cat:"Edge Detection", q:"The Sobel gradient magnitude is computed as:", opts:["Gx + Gy","Gx − Gy","|Gx| × |Gy|","[Gx² + Gy²]^(1/2)"], ans:3, exp:"Gradient magnitude Δf = [Gx² + Gy²]^½, combining both directional gradients into one magnitude value." },
+  { cat:"Edge Detection", q:"What type of feature is formed when two edges meet?", opts:["Ridge","Blob","Corner","Ramp edge"], ans:2, exp:"A corner is formed when two edges meet. Corners are key interest points in feature detection algorithms." },
+  { cat:"Features", q:"A feature descriptor is best described as:", opts:["The physical size of an image","An algorithm that transforms an image into feature vectors (a fingerprint for objects)","The number of color channels in an image","A type of image noise"], ans:1, exp:"A feature descriptor encodes interesting information into a series of numbers — acting as a fingerprint that differentiates one object from another." },
+  { cat:"Features", q:"Which is NOT a classical feature matching algorithm?", opts:["SIFT (Scale Invariant Feature Transform)","ORB (Oriented FAST and Rotated BRIEF)","SURF (Speeded Up Robust Feature)","ResNet (Residual Network)"], ans:3, exp:"Harris Corner, SIFT, SURF, and ORB are classical feature matching algorithms. ResNet is a deep learning architecture." },
+  { cat:"Features", q:"What is the main reason for performing feature extraction and selection?", opts:["To increase image resolution","To reduce data dimensionality without significantly affecting accuracy","To convert images to grayscale","To add noise for training purposes"], ans:1, exp:"Feature extraction and selection reduce dimensionality without affecting (and sometimes improving) accuracy, making models faster." },
+  { cat:"Features", q:"Compared to classical methods (SIFT/ORB), deep learning feature matching methods are characterized by:", opts:["High interpretability and low computation","Learned hierarchical features, high computation, generally requiring GPUs","Hand-crafted mathematical formulas, low computation","Real-time performance on all CPUs"], ans:1, exp:"Deep learning methods learn hierarchical features (edges→shapes→objects), require GPUs, but are 'black boxes' with low interpretability." }
+];
+
+let cur=0, score=0, answered=false;
+const cats={};
+Qs.forEach(q=>{ if(!cats[q.cat]) cats[q.cat]={t:0,c:0}; cats[q.cat].t++; });
+
+function updateProgress(){
+  const pct=(cur/Qs.length)*100;
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('plabel').textContent=cur+' / '+Qs.length;
+}
+
+function render(){
+  if(cur>=Qs.length){ showResult(); return; }
+  const q=Qs[cur];
+  answered=false;
+  updateProgress();
+  document.getElementById('card').innerHTML=`
+    <div class="q-meta">
+      <span class="q-index">Q${String(cur+1).padStart(2,'0')}</span>
+      <span class="q-cat">${q.cat}</span>
+    </div>
+    <p class="q-text">${q.q}</p>
+    <div class="options" id="opts">
+      ${q.opts.map((o,i)=>`
+        <button class="opt" onclick="choose(${i})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+          <span>${o}</span>
+        </button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="nav">
+      <span class="score-tag">Score <span>${score}</span>/${cur}</span>
+      <button class="btn-next" id="nb" onclick="nextQ()">${cur===Qs.length-1?'See results →':'Next →'}</button>
+    </div>`;
+}
+
+function choose(i){
+  if(answered) return;
+  answered=true;
+  const q=Qs[cur];
+  const btns=document.querySelectorAll('.opt');
+  const fb=document.getElementById('fb');
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.ans){
+    btns[i].classList.add('correct');
+    fb.className='feedback show ok';
+    fb.innerHTML='<strong>Correct!</strong> '+q.exp;
+    score++; cats[q.cat].c++;
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('reveal');
+    fb.className='feedback show bad';
+    fb.innerHTML='<strong>Incorrect.</strong> '+q.exp;
+  }
+  document.getElementById('nb').style.display='inline-block';
+}
+
+function nextQ(){ cur++; render(); }
+
+function showResult(){
+  updateProgress();
+  const pct=Math.round((score/Qs.length)*100);
+  let grade,col;
+  if(pct>=90){grade='Outstanding!';col='#4ade80';}
+  else if(pct>=75){grade='Well done!';col='#5cead4';}
+  else if(pct>=60){grade='Keep studying!';col='#fbbf24';}
+  else{grade='More revision needed.';col='#f87171';}
+
+  const catHTML=Object.entries(cats).map(([n,s])=>`
+    <div class="cat-cell">
+      <div class="cat-cell-name">${n}</div>
+      <div class="cat-cell-score">${s.c}/${s.t}</div>
+    </div>`).join('');
+
+  document.getElementById('card').innerHTML=`
+    <div class="result">
+      <div class="result-score">${score}</div>
+      <div class="result-total">out of ${Qs.length} &nbsp;·&nbsp; ${pct}%</div>
+      <div class="result-grade" style="color:${col}">${grade}</div>
+      <div class="cat-grid">${catHTML}</div>
+      <button class="btn-restart" onclick="restart()">↺ Restart quiz</button>
+    </div>`;
+}
+
+function restart(){
+  cur=0; score=0; answered=false;
+  Object.keys(cats).forEach(k=>cats[k].c=0);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
